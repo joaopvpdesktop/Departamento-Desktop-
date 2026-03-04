@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departamento Desktop | Viagens</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --google-blue: #1a73e8;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #3c4043;
+            --divider: #e8eaed;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        header { text-align: center; margin-bottom: 30px; }
+        .logo { font-size: 1.8rem; font-weight: bold; color: var(--google-blue); }
+        .logo i { margin-right: 10px; }
+
+        .container { width: 100%; max-width: 600px; }
+
+        /* Card estilo Gemini: Redondo e com sombras suaves */
+        .main-card {
+            background: var(--card);
+            border: 1px solid var(--divider);
+            border-radius: 28px;
+            padding: 25px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--google-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .divider { height: 1px; background: var(--divider); margin: 20px 0; }
+
+        /* Inputs Organizados */
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; margin-bottom: 5px; font-weight: 500; }
+        input {
+            width: 100%; padding: 12px 15px;
+            border-radius: 12px; border: 1px solid var(--divider);
+            background: #f1f3f4; font-size: 16px; outline: none;
+            box-sizing: border-box; transition: 0.3s;
+        }
+        input:focus { border-color: var(--google-blue); background: #fff; }
+
+        /* Resultado */
+        .result-box {
+            background: #e8f0fe;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        .total-price { font-size: 2.2rem; font-weight: 800; color: var(--google-blue); }
+
+        button {
+            width: 100%; background: var(--google-blue); color: white;
+            border: none; padding: 15px; border-radius: 100px;
+            font-weight: bold; font-size: 16px; cursor: pointer;
+            margin-top: 10px; transition: 0.3s;
+        }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><i class="fas fa-plane-departure"></i>Departamento Desktop</div>
+    <p>Calculadora de Custos de Viagem Realista</p>
+</header>
+
+<div class="container">
+    <div class="main-card">
+        <div class="section-title">Destino e Voo</div>
+        
+        <div class="input-group">
+            <label>Para onde você vai?</label>
+            <input type="text" id="destino" placeholder="Ex: Paris, Tóquio, Natal...">
+        </div>
+
+        <div class="input-group">
+            <label>Preço da Passagem (Ida e Volta)</label>
+            <input type="number" id="passagem" placeholder="R$ 0,00">
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-title">Custos Diários e Extras</div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="input-group">
+                <label>Dias de Viagem</label>
+                <input type="number" id="dias" value="1">
+            </div>
+            <div class="input-group">
+                <label>Gasto/Dia (Comida)</label>
+                <input type="number" id="comida" placeholder="R$">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Hospedagem (Total)</label>
+            <input type="number" id="hotel" placeholder="R$">
+        </div>
+
+        <div class="input-group">
+            <label>Extras (Uber, Compras, Seguro)</label>
+            <input type="number" id="extras" placeholder="R$">
+        </div>
+
+        <div class="divider"></div>
+
+        <button onclick="calcularViagem()">CALCULAR CUSTO TOTAL</button>
+
+        <div id="resultado" class="result-box" style="display:none;">
+            <span style="font-size: 0.9rem;">Estimativa Total para <b id="resDestino"></b></span>
+            <div class="total-price" id="resTotal">R$ 0,00</div>
+            <p id="resDetalhe" style="font-size: 0.8rem; opacity: 0.7;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calcularViagem() {
+        // Pegando os valores
+        const destino = document.getElementById('destino').value || "Destino";
+        const passagem = parseFloat(document.getElementById('passagem').value) || 0;
+        const dias = parseInt(document.getElementById('dias').value) || 1;
+        const comida = parseFloat(document.getElementById('comida').value) || 0;
+        const hotel = parseFloat(document.getElementById('hotel').value) || 0;
+        const extras = parseFloat(document.getElementById('extras').value) || 0;
+
+        // Cálculo
+        const custoComidaTotal = comida * dias;
+        const totalGeral = passagem + hotel + custoComidaTotal + extras;
+
+        // Exibição
+        document.getElementById('resultado').style.display = "block";
+        document.getElementById('resDestino').innerText = destino;
+        document.getElementById('resTotal').innerText = totalGeral.toLocaleString('pt-br', {style: 'currency', currency: 'BRL'});
+        
+        document.getElementById('resDetalhe').innerText = 
+            `Passagem + Hotel + ${dias} dias de alimentação e extras.`;
+
+        // Efeito de scroll suave para o resultado
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
